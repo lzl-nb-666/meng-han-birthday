@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN" data-type="software" data-radius="soft" data-buttons="pill">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="theme-color" content="#090812">
+  <meta name="description" content="一个用摄像头手势和吹气互动完成的生日祝福网页。">
+  <meta property="og:title" content="Birthday Wishes：手势生日互动页">
+  <meta property="og:description" content="用双手和呼吸，打开一份生日惊喜。">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="share.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>Birthday Wishes：手势生日互动页</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main>
+  <section class="experience" id="experience" data-phase="intro" data-cake="hidden" aria-label="手势生日互动">
+    <video class="camera" id="camera" playsinline muted autoplay aria-label="你的实时摄像头画面"></video>
+    <div class="camera-grade" aria-hidden="true"></div>
+    <div class="intro-atmosphere" aria-hidden="true">
+      <span class="intro-atmosphere__orb intro-atmosphere__orb--one"></span>
+      <span class="intro-atmosphere__orb intro-atmosphere__orb--two"></span>
+      <span class="intro-atmosphere__orb intro-atmosphere__orb--three"></span>
+      <span class="intro-atmosphere__spark intro-atmosphere__spark--one"></span>
+      <span class="intro-atmosphere__spark intro-atmosphere__spark--two"></span>
+      <span class="intro-atmosphere__spark intro-atmosphere__spark--three"></span>
+    </div>
+
+    <header class="birthday-mark" aria-label="Birthday Wishes">
+      <span class="birthday-mark__star" aria-hidden="true">✦</span>
+      <span>Birthday</span>
+      <span class="birthday-mark__slash" aria-hidden="true">/</span>
+      <span>Wishes</span>
+    </header>
+
+    <img class="intro-cake-visual" src="assets/cake-visual.png" alt="" aria-hidden="true">
+
+    <header class="greeting" aria-labelledby="birthday-heading" aria-hidden="true">
+      <p class="greeting__wish"><span>May All Your Wishes</span><span>Come True</span></p>
+      <p class="greeting__heading" id="birthday-heading">
+        <span>HAPPY BIRTHDAY</span>
+        <span>TO YOU</span>
+      </p>
+    </header>
+
+    <figure class="cake" id="cake" aria-label="点燃蜡烛的三层紫色生日蛋糕">
+      <div class="cake__halo" aria-hidden="true"></div>
+      <img class="cake__render-image" id="cake-render-image" src="assets/cake-1.png" alt="一层紫色生日蛋糕" draggable="false">
+      <div class="cake__stand" aria-hidden="true">
+        <div class="cake__candle">
+          <span class="cake__wick"></span>
+          <span class="cake__flame">
+            <span></span>
+          </span>
+          <span class="cake__smoke"></span>
+        </div>
+
+        <div class="cake__tier cake__tier--top" data-tier="3" aria-hidden="true">
+          <span class="cake__top"></span>
+          <span class="cake__pearls"></span>
+          <span class="cake__shine"></span>
+        </div>
+        <div class="cake__tier cake__tier--middle" data-tier="2" aria-hidden="true">
+          <span class="cake__top"></span>
+          <span class="cake__pearls"></span>
+          <span class="cake__shine"></span>
+        </div>
+        <div class="cake__tier cake__tier--bottom" data-tier="1" aria-hidden="true">
+          <span class="cake__top"></span>
+          <span class="cake__pearls"></span>
+          <span class="cake__shine"></span>
+        </div>
+        <span class="cake__plate" aria-hidden="true"></span>
+      </div>
+    </figure>
+
+    <canvas class="hand-layer" id="hand-layer" aria-label="实时手势骨架"></canvas>
+    <canvas class="effects-layer" id="effects-layer" aria-hidden="true"></canvas>
+
+    <div class="heart" id="heart" aria-hidden="true">
+      <svg viewBox="0 0 120 110" focusable="false">
+        <defs>
+          <linearGradient id="heart-fill" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ffd9f2"/>
+            <stop offset=".45" stop-color="#ff72b5"/>
+            <stop offset="1" stop-color="#a95cff"/>
+          </linearGradient>
+          <filter id="heart-glow" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="6" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <path d="M60 103C50 92 9 68 8 36 7 14 25 5 40 9c9 2 15 8 20 16 5-8 11-14 20-16 15-4 33 5 32 27-1 32-42 56-52 67Z" fill="url(#heart-fill)" filter="url(#heart-glow)"/>
+        <path d="M33 23c-8 2-12 10-11 18" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <div class="live-tools">
+      <span class="privacy-pill">
+        <span class="privacy-pill__dot" aria-hidden="true"></span>
+        画面仅在本地处理
+      </span>
+      <button class="icon-button" id="reset-button" type="button" aria-label="重新开始生日体验">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="hint" id="hint" role="status" aria-live="polite">
+      <span class="hint__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M8 13.5c1.6 1.1 3.1 1.6 4 1.6s2.4-.5 4-1.6M5.5 10.5C6.7 6 9.8 4 12 4s5.3 2 6.5 6.5"/></svg>
+      </span>
+      <span id="hint-text">举起右手食指，轻点屏幕召唤蛋糕</span>
+    </div>
+
+    <div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+      <div class="intro__inner">
+        <p class="intro__eyebrow">3 种互动 · 1 份生日祝福</p>
+        <p class="intro__script"><span>刘梦涵生日快乐</span></p>
+        <h1 class="intro__title" id="intro-title">手势生日互动页</h1>
+        <p class="intro__copy">开启摄像头与麦克风，让双手参与这份祝福。所有画面都在你的浏览器里处理，不会上传。</p>
+        <button class="start-button" id="start-button" type="button">
+          <span>开启生日惊喜</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+        </button>
+        <p class="intro__consent">浏览器会请求摄像头和麦克风权限</p>
+      </div>
+    </div>
+
+    <div class="loading" id="loading" role="dialog" aria-modal="true" aria-labelledby="loading-title" hidden>
+      <div class="loading__ring" aria-hidden="true"><span></span></div>
+      <h2 id="loading-title">正在准备生日魔法</h2>
+      <p id="loading-copy">第一次进入需要加载手势识别模型</p>
+    </div>
+
+    <div class="permission" id="permission" role="alertdialog" aria-modal="true" aria-labelledby="permission-title" hidden>
+      <div class="permission__panel">
+        <p class="permission__eyebrow">CAMERA &amp; MICROPHONE</p>
+        <h2 id="permission-title">需要开启摄像头和麦克风</h2>
+        <p id="permission-copy">摄像头用来识别手势，麦克风用来感受吹蜡烛的气息。请在浏览器地址栏的权限设置中允许访问后重试。</p>
+        <div class="permission__actions">
+          <button class="start-button" id="retry-button" type="button">重新开启权限</button>
+          <button class="text-button" id="demo-button" type="button">先看无摄像头预览</button>
+        </div>
+      </div>
+    </div>
+
+    <noscript>
+      <div class="permission permission--noscript">
+        <div class="permission__panel">
+          <h2>需要开启 JavaScript</h2>
+          <p>这个生日页面使用摄像头手势和吹气互动，请在浏览器中启用 JavaScript 后重新打开。</p>
+        </div>
+      </div>
+    </noscript>
+  </section>
+  </main>
+</body>
+</html>
